@@ -182,7 +182,9 @@ function profileForm(u){
       await loadMe();
       H.toast(edit ? 'Profile saved' : ME && ME.status === 'waitlist' ? "You're on the waitlist!" : 'Welcome to the Éanna Hub!');
       location.hash = '#me';
-    } catch(e){ console.error(e); btn.disabled = false; btn.textContent = edit ? 'Save profile' : 'Create my account'; H.toast("Couldn't save: " + (e.code || e.message), 1) }
+    } catch(e){ console.error(e); btn.disabled = false; btn.textContent = edit ? 'Save profile' : 'Create my account';
+      const banned = !edit && await S.get('bans', uid).catch(() => null);
+      H.toast(banned ? "This account has been removed by the club's moderators and can't sign up again. Contact the club if you think this is a mistake." : "Couldn't save: " + (e.code || e.message), 1) }
   };
 }
 
@@ -294,6 +296,8 @@ async function adminAccounts(nav, arg){
   const { esc, $, $$ } = H, S = H.S;
   $('#view').innerHTML = nav + '<div class="empty"><b>Loading…</b></div>';
   const [users, reqs, photos, reg, launch, members] = await Promise.all([S.list('users').catch(() => []), S.list('parentReqs').catch(() => []), S.list('photoReqs').catch(() => []), S.list('reglist').catch(() => []), S.get('settings', 'launch').catch(() => null), S.listMembers().catch(() => [])]);
+  const bans = await S.list('bans').catch(() => []);
+  const mutedTill = u => (u.mutedMs || 0) > Date.now() ? new Date(u.mutedMs) : null;
   const priv = {};
   // Waitlist: who's waiting, what they claimed, and what the club's own lists say about them
   const wl = users.filter(u => u.status === 'waitlist').sort((a,b) => (a.created||'').localeCompare(b.created||''));
@@ -333,7 +337,8 @@ async function adminAccounts(nav, arg){
         <label class="fld"><span>Child name, team, parent email</span><textarea id="rgTxt" rows="6" placeholder="Ciara Byrne, U16 Girls, mary.byrne@gmail.com"></textarea></label>
         <div class="row" style="gap:6px;margin-top:8px"><button class="btn sm" id="rgAdd">Add to the list</button><button class="btn g sm" id="rgClear" ${reg.length?'':'disabled'}>Clear the whole list</button></div>
         ${reg.length ? `<details style="margin-top:8px"><summary class="sm" style="cursor:pointer">Show the list</summary><div class="tscroll"><table class="bx"><tbody>${reg.slice(0,300).map(x => `<tr><td>${esc(x.child)}</td><td class="sm mut">${esc(x.team||'')}</td><td class="sm mut">${esc(x.parentEmail)}</td></tr>`).join('')}</tbody></table></div></details>` : ''}`)}
-      ${H.card(`Accounts · ${users.length}`, `<label class="fld"><span>Search usernames</span><input id="acQ" value="${esc(arg||'')}"></label>${list.slice(0,60).map(u => `<div class="acc" data-u="${esc(u.id)}" style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="row" style="gap:8px">${avatar(u, 30)}<div class="f"><b>${esc(u.username)}</b> ${u.status==='frozen'?'<span class="pill p-no">Paused</span>':u.status==='pending-parent'?'<span class="pill p-warn">Needs parent</span>':''}<div class="sm mut">${esc(u.kind==='supporter'?'Supporter':u.role||'')} · ${esc(u.age||'')} · ${esc((u.teams||[]).join(', ')||'no teams')}</div></div><button class="btn g sm" data-a="${u.status==='frozen'?'unfreeze':'freeze'}">${u.status==='frozen'?'Unpause':'Pause'}</button>${u.photo?'<button class="btn g sm" data-a="clearPhoto" title="Remove photo">✕ photo</button>':''}</div></div>`).join('') || '<div class="sm mut" style="padding:6px 0">No accounts yet.</div>'}`)}
+      ${H.card(`Accounts · ${users.length}`, `<label class="fld"><span>Search usernames</span><input id="acQ" value="${esc(arg||'')}"></label>${list.slice(0,60).map(u => `<div class="acc" data-u="${esc(u.id)}" style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="row" style="gap:8px">${avatar(u, 30)}<div class="f"><b>${esc(u.username)}</b> ${u.status==='frozen'?'<span class="pill p-no">Paused</span>':u.status==='pending-parent'?'<span class="pill p-warn">Needs parent</span>':''}${mutedTill(u)?` <span class="pill p-warn">Muted till ${esc(mutedTill(u).toLocaleDateString('en-IE',{day:'numeric',month:'short'}))}</span>`:''}<div class="sm mut">${esc(u.kind==='supporter'?'Supporter':u.role||'')} · ${esc(u.age||'')} · ${esc((u.teams||[]).join(', ')||'no teams')}</div></div>${mutedTill(u)?'<button class="btn g sm" data-a="unmute">Unmute</button>':'<button class="btn g sm" data-a="mute">Mute 7 days</button>'}<button class="btn g sm" data-a="${u.status==='frozen'?'unfreeze':'freeze'}">${u.status==='frozen'?'Unpause':'Pause'}</button>${u.photo?'<button class="btn g sm" data-a="clearPhoto" title="Remove photo">✕ photo</button>':''}<button class="btn g sm" data-a="ban" style="color:var(--no)">Ban</button></div></div>`).join('') || '<div class="sm mut" style="padding:6px 0">No accounts yet.</div>'}`)}
+      ${bans.length ? H.card(`Banned · ${bans.length}`, `<p class="sm mut" style="margin:0 0 6px">These Google accounts can't sign up again. Unban to let them back.</p>${bans.map(b => `<div class="acc" data-b="${esc(b.id)}" style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="row" style="gap:8px"><div class="f"><b>${esc(b.username||'(no name)')}</b><div class="sm mut">Banned ${esc((b.at||'').slice(0,10))}${b.by?' by '+esc(b.by):''}${b.reason?' · '+esc(b.reason):''}</div></div><button class="btn g sm" data-a="unban">Unban</button></div></div>`).join('')}`) : ''}
     </div></div>`;
   $('#wlToggle').onclick = async () => { await S.set('settings', 'launch', { waitlist: !wlOn, by: H.AUTH.email, at: nowIso() }); await logMod(wlOn ? 'Waitlist off' : 'Waitlist on', 'sign-ups'); H.route() };
   $('#acQ').onchange = e => { location.hash = '#admin/accounts/' + encodeURIComponent(e.target.value) };
@@ -355,7 +360,14 @@ async function adminAccounts(nav, arg){
       if(el.dataset.u){ const u = users.find(x => x.id === el.dataset.u);
         if(a === 'okTeam' || a === 'noTeam'){ const t = b.dataset.t; const patch = { teamsPending: (u.teamsPending||[]).filter(x => x !== t) }; if(a === 'okTeam') patch.teams = [...new Set([...(u.teams||[]), t])]; await S.update('users', u.id, patch); await logMod(a === 'okTeam' ? 'Team confirmed' : 'Team declined', u.username, t) }
         if(a === 'freeze' || a === 'unfreeze'){ await S.update('users', u.id, { status: a === 'freeze' ? 'frozen' : (u.age === '13-15' ? 'pending-parent' : 'active') }); await logMod(a === 'freeze' ? 'Account paused' : 'Account unpaused', u.username) }
-        if(a === 'clearPhoto'){ await S.update('users', u.id, { photo: '' }); await logMod('Photo removed', u.username) } }
+        if(a === 'clearPhoto'){ await S.update('users', u.id, { photo: '' }); await logMod('Photo removed', u.username) }
+        if(a === 'mute'){ const ms = Date.now() + 7*864e5; await S.update('users', u.id, { mutedUntil: new Date(ms).toISOString(), mutedMs: ms }); await logMod('Muted 7 days', u.username, 'from Accounts'); await S.add('notes', { to: u.id, text: "You've been muted for 7 days for breaking the community rules.", link: '#me', at: nowIso(), read: false, pushed: false }).catch(() => {}) }
+        if(a === 'unmute'){ await S.update('users', u.id, { mutedUntil: '', mutedMs: 0 }); await logMod('Unmuted', u.username); await S.add('notes', { to: u.id, text: "You've been unmuted. You can post and answer again.", link: '#me', at: nowIso(), read: false, pushed: false }).catch(() => {}) }
+        if(a === 'ban'){ const reason = prompt(`Ban ${u.username}? Their account is deleted and that Google account can't sign up again. Their posts stay up (hide them in Moderation).\n\nReason (only moderators see it):`); if(reason === null) return;
+          await S.set('bans', u.id, { username: u.username || '', uname: u.uname || '', reason: reason.slice(0, 200), by: H.AUTH.name || H.AUTH.email, at: nowIso() });
+          await deleteAccount(u.id, u.uname); await logMod('Banned', u.username, reason.slice(0, 60)) } }
+      if(el.dataset.b){ const b0 = bans.find(x => x.id === el.dataset.b);
+        if(a === 'unban'){ if(!confirm(`Unban ${b0.username || 'this account'}? They can sign up again as a new account.`)) return; await S.del('bans', b0.id); await logMod('Unbanned', b0.username || b0.id) } }
       if(el.dataset.w){ const u = users.find(x => x.id === el.dataset.w);
         if(a === 'wlIn'){ const keep = [...el.querySelectorAll('[data-wt]')].filter(c => c.checked).map(c => c.dataset.wt); const r = reqs.find(x => x.id === u.id);
           const status = u.age === '13-15' && !(r && r.status === 'approved') ? 'pending-parent' : 'active';
