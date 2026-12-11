@@ -42,7 +42,9 @@ window.safeHref = s => (typeof s === 'string' && (/^https:\/\/[^"'<>\s`]+$/.test
 
 // TEST HUB banner
 (function(){ const add = () => { if(document.getElementById('testHubBar')) return; const b = document.createElement('div'); b.id = 'testHubBar';
-  b.textContent = 'TEST HUB · not the real Éanna Hub · nothing here is real or seen by the club';
-  b.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99999;background:#D0653C;color:#fff;font:800 11px/1 Inter,system-ui,sans-serif;letter-spacing:.02em;text-align:center;padding:4px 8px calc(4px + env(safe-area-inset-bottom));pointer-events:none';
-  document.body.appendChild(b); document.title = 'TEST · ' + document.title.replace(/^TEST · /,''); };
+  b.textContent = 'TEST HUB · not the real one · nothing here is seen by the club';
+  b.style.cssText = 'background:#D0653C;color:#fff;font:800 12px/1.2 Inter,system-ui,sans-serif;text-align:center;padding:calc(5px + env(safe-area-inset-top)) 8px 5px';
+  document.body.prepend(b);
+  const t = () => { if(!/^TEST · /.test(document.title)) document.title = 'TEST · ' + document.title };
+  t(); new MutationObserver(t).observe(document.querySelector('title'), { childList: true }); };
   document.body ? add() : addEventListener('DOMContentLoaded', add); })();
