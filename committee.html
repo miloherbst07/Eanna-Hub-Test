@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en-IE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Éanna Hub · For the committee</title>
+<link rel="icon" href="assets/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:ital,wght@0,500;0,700;0,800;0,900;1,900&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#1C1B60; --midnight:#0E083E; --orange:#D0653C; --orange-dk:#B65016;
+  --indigo:#2B2763; --purple:#5B4799; --orchid:#A367AF; --mist:#DFDBE7; --kit:#110E12; --pink:#E0457B;
+  --grad:linear-gradient(100deg,#2B2763 0%,#5B4799 52%,#A367AF 100%);
+  --grad-v:linear-gradient(160deg,#2B2763 0%,#5B4799 55%,#A367AF 100%);
+  --ink:#14133a; --mut:#5f5d80; --line:#e8e5f3; --soft:#f5f3fb; --ok:#1d7a4c; --okbg:#e2f4ea;
+  --display:"Montserrat",system-ui,sans-serif; --num:"Anton","Impact",system-ui,sans-serif; --body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --court:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 160'%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.14' stroke-width='1.2'%3E%3Ccircle cx='150' cy='80' r='30'/%3E%3Ccircle cx='150' cy='80' r='9'/%3E%3Cpath d='M150 0v160M0 30h40a50 50 0 0 1 0 100H0M300 30h-40a50 50 0 0 0 0 100h40'/%3E%3C/g%3E%3C/svg%3E");
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#fff;color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased}
+img{max-width:100%}
+a{color:var(--purple)}
+:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px))}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.08}
+h2{font-size:clamp(28px,4.2vw,44px);font-weight:900;text-transform:uppercase;letter-spacing:-.01em}
+h2 .gt,h1 .gt{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+h3{font-size:18px;font-weight:800}
+.kick{font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--orange);margin-bottom:10px;display:flex;align-items:center;gap:10px}
+.kick b{font-family:var(--num);font-weight:400;font-size:30px;letter-spacing:0;line-height:1;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:19px;color:var(--mut);max-width:680px;margin:14px 0 0}
+section{padding:72px 0;position:relative}
+section.alt{background:var(--soft)}
+.btn{display:inline-flex;align-items:center;gap:8px;font-family:var(--display);font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;border-radius:999px;padding:13px 20px;color:#fff;background:linear-gradient(180deg,#e07a4e,#c2562b);box-shadow:0 10px 20px -12px rgba(182,80,22,.9),0 1px 0 rgba(255,255,255,.3) inset;transition:transform .15s}
+.btn:active{transform:scale(.97)}
+.btn.w{background:rgba(255,255,255,.14);box-shadow:none;border:1px solid rgba(255,255,255,.35)}
+.btn.g{background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.pill{display:inline-block;font-family:var(--display);font-weight:800;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:4px 10px}
+.p-live{background:var(--okbg);color:var(--ok)} .p-next{background:#efe9fb;color:var(--purple)} .p-later{background:#fdeee7;color:var(--orange-dk)}
+
+/* sponsor bar */
+.spbar{background:#fff;border-bottom:1px solid var(--line)}
+.spbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:10px;padding-bottom:10px}
+.spbar img{height:34px;width:auto;object-fit:contain}
+.spbar .c{height:46px}
+
+/* hero */
+.hero{position:relative;overflow:hidden;color:#fff;background:var(--grad-v);padding:64px 0 76px}
+.hero::before{content:"";position:absolute;inset:0;background:var(--court) center/120% auto no-repeat}
+.hero::after{content:"";position:absolute;inset:0;background:var(--grain);opacity:.14;pointer-events:none}
+.hero .wrap{position:relative;z-index:1;display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center}
+.hero h1{font-size:clamp(40px,7vw,84px);font-weight:900;text-transform:uppercase;letter-spacing:-.02em}
+.hero h1 span{display:block;font-size:.42em;letter-spacing:.32em;font-weight:700;opacity:.85;margin-bottom:10px}
+.hero p{font-size:20px;max-width:560px;margin:18px 0 26px;opacity:.95}
+.hero .cta{display:flex;flex-wrap:wrap;gap:10px}
+.hero .crest{position:absolute;right:-60px;bottom:-80px;width:360px;opacity:.12;transform:rotate(-12deg);z-index:0}
+/* phone */
+.phone{width:min(300px,100%);margin:0 auto;border-radius:42px;background:#0c0a24;padding:10px;box-shadow:0 40px 70px -30px rgba(0,0,0,.7),0 0 0 2px rgba(255,255,255,.12) inset;transform:rotate(3deg)}
+.scr{border-radius:33px;overflow:hidden;background:#fff;color:var(--ink)}
+.scr .tp{background:var(--grad-v);color:#fff;padding:18px 16px 14px;position:relative}
+.scr .tp::before{content:"";position:absolute;inset:0;background:var(--court) center/180% auto no-repeat}
+.scr .tp>*{position:relative}
+.scr .tp b{font-family:var(--display);font-weight:900;text-transform:uppercase;font-size:16px;display:flex;align-items:center;gap:8px}
+.scr .tp small{display:block;font-size:10px;letter-spacing:.2em;text-transform:uppercase;opacity:.8;margin-top:2px}
+.scr .bd{padding:10px;display:grid;gap:8px}
+.tcard{border-radius:16px;background:linear-gradient(160deg,#1d1838,#0a0814);color:#fff;padding:10px 12px;position:relative;overflow:hidden}
+.tcard .l{font-family:var(--display);font-weight:800;font-size:9px;letter-spacing:.18em;text-transform:uppercase;opacity:.8}
+.perf{display:flex;align-items:center;gap:9px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.1)}
+.perf:last-child{border:0}
+.perf .f{flex:1;min-width:0}.perf .f b{display:block;font-family:var(--display);font-weight:800;font-size:12.5px}.perf .f span{font-size:10px;opacity:.75}
+.perf .n{font-family:var(--num);font-size:24px;line-height:1}
+.jy{width:30px;height:33px;flex:none}
+.mt{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:12px;padding:7px 8px}
+.mt img{width:26px;height:26px;object-fit:contain}
+.mt .vs{font-family:var(--display);font-style:italic;font-weight:900;font-size:10px;color:var(--purple)}
+.mt .w{flex:1;min-width:0}.mt .w b{display:block;font-family:var(--display);font-size:11px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mt .w span{font-size:9.5px;color:var(--mut)}
+.mt .sc{font-family:var(--num);font-size:17px;color:var(--ok)}.mt .sc.l{color:#a4243a}
+.qq{border-radius:14px;padding:10px;background:var(--grad);color:#fff;font-family:var(--display);font-weight:800;font-size:12px}
+.qq small{display:block;font-size:8.5px;letter-spacing:.18em;opacity:.8;margin-bottom:3px}
+
+/* cards */
+.grid{display:grid;gap:16px}
+.g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)} .g2{grid-template-columns:repeat(2,1fr)}
+.cd{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;position:relative;overflow:hidden}
+.cd p{margin:8px 0 0;color:var(--mut)}
+.cd .ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px;background:var(--soft);margin-bottom:12px}
+.prob .cd{border-left:5px solid var(--orange)}
+.pill-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.tag{font-size:13px;font-weight:600;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--ink)}
+.feat{border:0;color:#fff;background:var(--grad-v)}
+.feat::before{content:"";position:absolute;inset:0;background:var(--court) center/200% auto no-repeat}
+.feat>*{position:relative}.feat p{color:rgba(255,255,255,.88)}.feat .ic{background:rgba(255,255,255,.15)}
+.feat.dk{background:linear-gradient(160deg,#1d1838,#0a0814)}
+.feat.or{background:linear-gradient(160deg,#e07a4e,#9c3f12)}
+.feat ul{margin:12px 0 0;padding-left:18px;color:rgba(255,255,255,.92)}
+.feat li{margin:4px 0}
+
+/* numbers band */
+.band{background:var(--midnight);color:#fff;padding:54px 0;position:relative;overflow:hidden}
+.band::after{content:"";position:absolute;inset:0;background:var(--grain);opacity:.12;pointer-events:none}
+.band .grid{position:relative;z-index:1}
+.stat .n{font-family:var(--num);font-size:clamp(42px,6vw,64px);line-height:1;background:linear-gradient(180deg,#fff,#d9cdf5);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat .n.o{background:linear-gradient(180deg,#f7a57d,#D0653C);-webkit-background-clip:text;background-clip:text}
+.stat span{display:block;font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.06em;margin-top:6px;opacity:.85}
+
+/* who table */
+.who{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.who th,.who td{text-align:left;padding:14px 18px;border-bottom:1px solid var(--line);vertical-align:top}
+.who tr:last-child td{border-bottom:0}
+.who th{font-family:var(--display);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);background:var(--soft)}
+.who td:first-child{font-family:var(--display);font-weight:800;white-space:nowrap}
+
+/* roadmap */
+.road{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;counter-reset:st}
+.road .cd h3{margin:10px 0 4px}
+.road ul{margin:10px 0 0;padding-left:18px;color:var(--mut)}
+.road li{margin:5px 0}
+.road .cd.on{border:2px solid var(--ok);box-shadow:0 18px 40px -26px rgba(29,122,76,.6)}
+
+/* safeguarding */
+.safe li{margin:0 0 12px;padding-left:34px;position:relative;list-style:none}
+.safe li::before{content:"✓";position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--okbg);color:var(--ok);font-weight:800;display:grid;place-items:center;font-size:13px}
+.safe ul{padding:0;margin:18px 0 0}
+
+/* cost */
+.price{font-family:var(--num);font-size:84px;line-height:1;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cost td{padding:10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.cost td:last-child{text-align:right;font-family:var(--display);font-weight:800;white-space:nowrap;padding-left:12px}
+.cost{width:100%;border-collapse:collapse}
+
+/* asks */
+.asks{counter-reset:a;display:grid;gap:12px;margin-top:22px}
+.ask{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start;background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 20px}
+.ask::before{counter-increment:a;content:counter(a);font-family:var(--num);font-size:30px;line-height:1;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:#fff;background:var(--grad)}
+.ask b{font-family:var(--display);font-weight:800;display:block}
+.ask span{color:var(--mut)}
+
+.try{position:relative;overflow:hidden;border-radius:28px;color:#fff;background:var(--grad-v);padding:40px;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center}
+.try::before{content:"";position:absolute;inset:0;background:var(--court) center/140% auto no-repeat}
+.try>*{position:relative}
+.try .cta{display:flex;flex-wrap:wrap;gap:10px}
+.try code{background:rgba(255,255,255,.15);border-radius:6px;padding:1px 6px;font-size:14px}
+
+footer{padding:36px 0 46px;text-align:center;color:var(--mut);font-size:14px}
+footer .sp{display:flex;align-items:center;justify-content:center;gap:26px;margin-bottom:14px;flex-wrap:wrap}
+footer .sp img{height:40px;width:auto}
+
+.rv{opacity:0;transform:translateY(18px);transition:opacity .6s cubic-bezier(.2,.8,.2,1),transform .6s cubic-bezier(.2,.8,.2,1)}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.phone{transform:none}}
+
+@media (max-width:900px){
+  .hero .wrap{grid-template-columns:1fr}
+  .g3,.g4,.road{grid-template-columns:1fr 1fr}
+  .try{grid-template-columns:1fr}
+}
+@media (max-width:620px){
+  section{padding:52px 0}
+  .g3,.g4,.g2,.road{grid-template-columns:1fr}
+  .band .g4{grid-template-columns:1fr 1fr}
+  .hero{padding:44px 0 56px}
+  .hero p{font-size:18px}
+  .spbar img{height:26px}.spbar .c{height:38px}
+  .who th:nth-child(3),.who td:nth-child(3){display:none}
+  .who td:first-child{white-space:normal}
+  .try{padding:26px}
+  .price{font-size:66px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <radialGradient id="jsh" cx="35%" cy="18%" r="80%"><stop offset="0" stop-color="#3a3550"/><stop offset=".6" stop-color="#110E12"/></radialGradient>
+    <linearGradient id="jpan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B2763"/><stop offset=".6" stop-color="#5B4799"/><stop offset="1" stop-color="#A367AF"/></linearGradient>
+    <linearGradient id="jpanw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A367AF"/><stop offset="1" stop-color="#E0457B"/></linearGradient>
+  </defs>
+  <symbol id="jsy" viewBox="0 0 40 44"><path d="M12 2Q20 8 28 2L38 7 35.5 17 31 15.5V42H9V15.5L4.5 17 2 7Z" fill="url(#jsh)"/><path d="M9 17h3.2v25H9zM27.8 17H31v25h-3.2z" fill="url(#jpan)"/><path d="M12 2Q20 9.5 28 2" fill="none" stroke="#E0457B" stroke-width="1.8"/></symbol>
+  <symbol id="jsyw" viewBox="0 0 40 44"><path d="M12 2Q20 8 28 2L38 7 35.5 17 31 15.5V42H9V15.5L4.5 17 2 7Z" fill="url(#jsh)"/><path d="M9 17h3.2v25H9zM27.8 17H31v25h-3.2z" fill="url(#jpanw)"/><path d="M12 2Q20 9.5 28 2" fill="none" stroke="#A367AF" stroke-width="1.8"/></symbol>
+</svg>
+
+<div class="spbar"><div class="wrap"><img src="assets/griffith-college-black.png" alt="Griffith College"><img class="c" src="assets/crest.png" alt="Éanna Basketball"><img src="assets/upmc-ssc-colour.png" alt="UPMC Sports Surgery Clinic"></div></div>
+
+<header class="hero">
+  <img class="crest" src="assets/crest-dark.png" alt="">
+  <div class="wrap">
+    <div>
+      <h1><span>Introducing</span>The Éanna <span class="gt" style="background:linear-gradient(180deg,#fff,#f3c8b4);-webkit-background-clip:text;background-clip:text;color:transparent;display:inline;font-size:1em;letter-spacing:-.02em;opacity:1;margin:0">Hub</span></h1>
+      <p>One home for every Éanna team. Every result, every fixture and every top performance in one place, with a safe, moderated space for the whole club community.</p>
+      <div class="cta">
+        <a class="btn" href="./?demo">Try it now</a>
+        <a class="btn w" href="preview.html">See every screen</a>
+      </div>
+    </div>
+    <div class="phone" aria-hidden="true"><div class="scr">
+      <div class="tp"><b><img src="assets/crest-dark.png" alt="" style="width:26px;height:26px;object-fit:contain">Éanna Hub</b><small>Week 10 · every team</small></div>
+      <div class="bd">
+        <div class="tcard"><div class="l">Top performers · this week</div>
+          <div class="perf"><svg class="jy" viewBox="0 0 40 44"><use href="#jsy" width="40" height="44"/><text x="20" y="25.5" text-anchor="middle" dominant-baseline="central" font-family="Anton" font-size="15.5" fill="#fff">5</text></svg><div class="f"><b>Dean Kiernan</b><span>Super League Men · v Killester</span></div><span class="n">27</span></div>
+          <div class="perf"><svg class="jy" viewBox="0 0 40 44"><use href="#jsyw" width="40" height="44"/><text x="20" y="25.5" text-anchor="middle" dominant-baseline="central" font-family="Anton" font-size="13" fill="#fff">11</text></svg><div class="f"><b>Aoife M.</b><span>Women's BIDL · v Brunell</span></div><span class="n">22</span></div>
+        </div>
+        <div class="mt"><img src="assets/crest.png" alt=""><span class="vs">VS</span><img src="assets/killester.png" alt=""><div class="w"><b>Super League Men</b><span>Killester · Sat</span></div><span class="sc">88–79</span></div>
+        <div class="mt"><img src="assets/crest.png" alt=""><span class="vs">VS</span><img src="assets/templeogue.png" alt=""><div class="w"><b>U16 Girls</b><span>Templeogue · Sun</span></div><span class="sc">54–41</span></div>
+        <div class="mt"><img src="assets/crest.png" alt=""><span class="vs">VS</span><img src="assets/dublin-raiders.png" alt=""><div class="w"><b>Men's D2</b><span>Dublin Raiders · Fri</span></div><span class="sc l">60–66</span></div>
+        <div class="qq"><small>QUESTION OF THE WEEK</small>What's the hardest part about underage basketball?</div>
+      </div>
+    </div></div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <div class="kick"><b>01</b>The problem</div>
+    <h2>A big club with its <span class="gt">story scattered</span></h2>
+    <p class="lead">Éanna has more than 40 teams playing every week, from U10 to the Super League. Right now, most of what happens on court never reaches the rest of the club.</p>
+    <div class="grid g3 prob" style="margin-top:28px">
+      <div class="cd rv"><div class="ic">📋</div><h3>Score-sheets disappear</h3><p>Who scored what ends up in a coach's bag or a WhatsApp photo. Nobody outside the team ever sees it.</p></div>
+      <div class="cd rv"><div class="ic">🐢</div><h3>Results are slow and split up</h3><p>Results sit across three sites (DMBB, DLBB and Basketball Ireland), often days late, and with only the team score.</p></div>
+      <div class="cd rv"><div class="ic">📣</div><h3>Shout-outs rely on chasing</h3><p>Celebrating a great performance means someone texting coaches every week. Lots of good moments get missed, especially underage and women's teams.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <div class="kick"><b>02</b>What it does</div>
+    <h2>Everything the club does, <span class="gt">in one app</span></h2>
+    <p class="lead">It works as a website on any computer and like an app on phones. Nothing to download, and anyone can follow the club without signing up. Results and top performers are live now; the rest is on the way (see section 04).</p>
+    <div class="grid g2" style="margin-top:28px">
+      <div class="cd feat rv"><div class="ic">🏀</div><h3>Results, fixtures &amp; stats</h3><p>Every Éanna team's games, pulled automatically from DMBB, DLBB and Basketball Ireland every morning.</p>
+        <ul><li>A results page for each week, a calendar of every fixture, and a page for each team with league tables and form</li><li>Coaches send in the score-sheet after the game. The hub checks the points add up, and a moderator approves it.</li><li>Player pages with points per game, and numbers that follow the player whatever kit they wear</li><li>Club scores can go up straight away when the league site is slow</li></ul></div>
+      <div class="cd feat or rv"><div class="ic">⭐</div><h3>Weekly top performers</h3><p>The best performances across the club, men and women, every week, ready to post.</p>
+        <ul><li>Top scorer from every game, plus the coach's Player of the Game with a line on why</li><li>The Instagram carousel builds itself in the club's style with the sponsor bar, ready to download</li><li>Sent to the Media Calendar every Sunday at 8pm as a weekly content pack, with a weekly newsletter</li></ul></div>
+      <div class="cd feat dk rv"><div class="ic">💬</div><h3>A safe club community</h3><p>Positive news and conversation, moderated by the club.</p>
+        <ul><li>Team news: birthdays, exams, milestones and wins, with positive reactions only</li><li>A community feed: questions, club news articles, tech updates and polls</li><li>"Ask the moderators" for questions, problems and ideas</li><li>A separate under-18 board, checked before anything appears</li></ul></div>
+      <div class="cd feat rv" style="background:linear-gradient(160deg,#1C1B60,#5B4799)"><div class="ic">🗂️</div><h3>Running the club</h3><p>Tools for coaches, managers and the committee.</p>
+        <ul><li>Game day pages with time, venue and ClubZap ticket links</li><li>Events, camps and volunteer sign-ups</li><li>Private rooms for coaches, managers, the committee and moderators</li><li>A club dashboard for the committee: activity, wins, growth, plus a summary for sponsors and grant applications</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<div class="band">
+  <div class="wrap">
+    <div class="grid g4">
+      <div class="stat rv"><div class="n">762</div><span>Games tracked automatically this season</span></div>
+      <div class="stat rv"><div class="n">40+</div><span>Éanna teams, U10 to Super League</span></div>
+      <div class="stat rv"><div class="n">3</div><span>Leagues in one place: DMBB, DLBB and Basketball Ireland</span></div>
+      <div class="stat rv"><div class="n o">€0</div><span>Cost to the club to run it</span></div>
+    </div>
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <div class="kick"><b>03</b>Who it's for</div>
+    <h2>Something for <span class="gt">everyone</span> in the club</h2>
+    <div style="margin-top:26px;overflow-x:auto">
+      <table class="who rv">
+        <thead><tr><th>Who</th><th>What they get</th><th>What it asks of them</th></tr></thead>
+        <tbody>
+          <tr><td>Players</td><td>Their results, stats and moments in one place, and the chance to be in the weekly top performers</td><td>Nothing</td></tr>
+          <tr><td>Parents</td><td>Fixtures, results and news for their kids' teams, with notifications they choose and full control over their child's account and stats</td><td>Approve their child's account (under-16s)</td></tr>
+          <tr><td>Coaches &amp; managers</td><td>Recognition for their team, game day pages, and a private room for coaches</td><td>About a minute after each game to send in the score-sheet</td></tr>
+          <tr><td>Committee</td><td>A live picture of the whole club, plus summaries for sponsors and grant applications</td><td>Decisions below, then nothing</td></tr>
+          <tr><td>Media team</td><td>A ready-made weekly carousel and content pack, straight into the Media Calendar</td><td>Approve and post</td></tr>
+          <tr><td>Sponsors</td><td>Griffith College and UPMC SSC on every page of the hub and every carousel slide</td><td>Nothing</td></tr>
+          <tr><td>Supporters</td><td>Follow the club without being a member, and join the adults' community board</td><td>Nothing</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <div class="kick"><b>04</b>Where it's at</div>
+    <h2>Already live, <span class="gt">and growing</span></h2>
+    <p class="lead">Stage 1 is live now at <a href="./">miloherbst07.github.io/Eanna-Basketball-Hub</a>. Each stage is tested before it goes live, so the site keeps working the whole way through.</p>
+    <div class="road" style="margin-top:28px">
+      <div class="cd on rv"><span class="pill p-live">Live now</span><h3>Stage 1 · Results &amp; stats</h3><ul><li>Every team's fixtures and results, updated daily at 7am</li><li>Score-sheets from coaches, checked by moderators</li><li>Player pages, season points and top performers</li><li>Weekly carousel builder</li><li>Favourite teams and players</li><li>Underage privacy settings</li><li>Roles and permissions</li></ul></div>
+      <div class="cd rv"><span class="pill p-next">Next</span><h3>Stage 2 · Community</h3><ul><li>Sign-up for players, parents, coaches and supporters</li><li>Parent approval for under-16s</li><li>Team news with positive reactions</li><li>Community feed, polls and Ask the moderators</li><li>Notifications on phones</li><li>Profile photos for over-18s</li></ul></div>
+      <div class="cd rv"><span class="pill p-later">After that</span><h3>Stage 3 · Running the club</h3><ul><li>Game day pages with ClubZap tickets</li><li>Events, camps and volunteer sign-ups</li><li>Staff rooms</li><li>Club dashboard for the committee</li><li>Weekly content pack and newsletter</li><li>App Store and Google Play apps later, if wanted</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap grid g2" style="gap:40px;align-items:start">
+    <div>
+      <div class="kick"><b>05</b>Safeguarding</div>
+      <h2>Built with <span class="gt">children first</span></h2>
+      <p class="lead">Most of our members are under 18, so the rules are built in rather than added later.</p>
+      <ul class="safe">
+        <li><b>Underage stats are the club's choice.</b> For each age group the club picks: hidden, results only, first names, or full. Players on zero points are never shown at underage level.</li>
+        <li><b>No underage photos.</b> The hub doesn't take or show photos of children. Profile photos are for over-18s only, and each one is checked first.</li>
+        <li><b>Parents in control.</b> Under-16s need a parent's approval, in line with Ireland's digital age of consent. Parents can hide stats or delete the account at any time.</li>
+        <li><b>A separate under-18 board.</b> Answers only, checked before they appear, and open 8am to 10pm.</li>
+        <li><b>Moderated, with a full record.</b> Moderators can approve, edit, hide, mute or ban, and every action is logged. Only the club owner can make someone a moderator.</li>
+        <li><b>Private where it should be.</b> Score-sheet photos and private rooms are only seen by the right people. Data is stored in Europe.</li>
+      </ul>
+    </div>
+    <div>
+      <div class="kick"><b>06</b>Cost</div>
+      <div class="cd rv" style="padding:28px">
+        <div class="price">€0</div>
+        <p style="margin:4px 0 18px;color:var(--mut)">to run today, on free plans from Google (Firebase) and GitHub.</p>
+        <table class="cost">
+          <tr><td>Website, hosting, results and score-sheets</td><td>Free</td></tr>
+          <tr><td>Daily fixture and result updates</td><td>Free</td></tr>
+          <tr><td>Notifications inside the hub, and a daily summary</td><td>Free</td></tr>
+          <tr><td>Instant phone notifications <span style="color:var(--mut)">(optional)</span></td><td>Likely €0, card on file</td></tr>
+          <tr><td>App Store and Google Play apps <span style="color:var(--mut)">(optional, later)</span></td><td>€99/yr + $25 once</td></tr>
+        </table>
+        <p style="font-size:14px">No paid photo reading or other subscriptions. Coaches type in the points from the sheet.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <div class="kick"><b>07</b>What we need from the committee</div>
+    <h2>Seven <span class="gt">decisions</span> to get going</h2>
+    <div class="asks">
+      <div class="ask rv"><div><b>Back the hub as the club's results and stats home</b><span>So coaches, parents and the website can point people to one place.</span></div></div>
+      <div class="ask rv"><div><b>Name 2–3 moderators, including the Children's Officer</b><span>They check score-sheets and posts. Moderators are invited by the club owner only.</span></div></div>
+      <div class="ask rv"><div><b>Ask every coach or manager to send a score-sheet after each game</b><span>About a minute per game. It's what powers the stats, player pages and weekly top performers.</span></div></div>
+      <div class="ask rv"><div><b>Agree the underage settings</b><span>For each age group, how much is shown publicly: hidden, results only, first names, or full.</span></div></div>
+      <div class="ask rv"><div><b>Add a hub consent line to next season's registration form</b><span>So parents agree to their child appearing in results and stats when they register.</span></div></div>
+      <div class="ask rv"><div><b>Set up a club Google account to own the hub</b><span>It runs on Milo's account for now and moves to a club account, so it belongs to the club.</span></div></div>
+      <div class="ask rv"><div><b>Link it from eannabasketball.ie and the Instagram bio</b><span>So members and supporters can find it.</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="try rv">
+      <div>
+        <h2 style="color:#fff">Have a go yourself</h2>
+        <p style="margin:12px 0 0;max-width:560px;opacity:.92">The demo version works just like the real hub. You can send a score-sheet, approve it, build a carousel and look around Admin. Everything stays in your own browser, so nothing touches the club's real data.</p>
+        <p style="margin:10px 0 0;font-size:15px;opacity:.85">Demo: <code>miloherbst07.github.io/Eanna-Basketball-Hub/?demo</code></p>
+      </div>
+      <div class="cta"><a class="btn" href="./?demo">Open the demo</a><a class="btn w" href="./">The live hub</a><a class="btn w" href="preview.html">Every screen</a></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="sp"><img src="assets/griffith-college-black.png" alt="Griffith College"><img src="assets/crest.png" alt="Éanna Basketball" style="height:56px"><img src="assets/upmc-ssc-colour.png" alt="UPMC Sports Surgery Clinic"></div>
+  Éanna Hub · built for Éanna Basketball Club, Rathfarnham · 2026/27 season<br>Questions: Milo Herbst
+</footer>
+
+<script>
+(function(){
+  const els = document.querySelectorAll('.rv');
+  if(!('IntersectionObserver' in window)){ els.forEach(e => e.classList.add('in')); return }
+  const io = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target) } }), { threshold: .12 });
+  els.forEach((e, i) => { e.style.transitionDelay = (i % 4) * 60 + 'ms'; io.observe(e) });
+})();
+</script>
+</body>
+</html>

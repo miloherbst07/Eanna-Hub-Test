@@ -1,0 +1,380 @@
+rules_version = '2';
+// Éanna Hub security rules. Paste into Firebase console › Firestore › Rules.
+//
+// Members: /members/{email} = { name, owner, roles:[...], teams:[...], perms:{ task: 'all' | 'teams' } }
+//   perms are worked out by the site from the roles in /settings/roles.
+// Owners can do everything. The first owner can also be the old /admins/{email} { role:'owner' } entry.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null && request.auth.token.email_verified == true; }
+    function memberPath() { return /databases/$(database)/documents/members/$(request.auth.token.email); }
+    function isMember() { return signedIn() && exists(memberPath()); }
+    function m() { return get(memberPath()).data; }
+    function legacyOwner() {
+      return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.token.email))
+        && get(/databases/$(database)/documents/admins/$(request.auth.token.email)).data.role == 'owner';
+    }
+    function isOwner() { return legacyOwner() || (isMember() && m().get('owner', false) == true); }
+    function perm(t) { return isMember() ? m().get('perms', {}).get(t, '') : ''; }
+    // can do the task for every team
+    function canAll(t) { return isOwner() || perm(t) == 'all'; }
+    // can do the task for this team (all teams, or it's one of theirs)
+    function canTeam(t, team) { return canAll(t) || (perm(t) == 'teams' && team in m().get('teams', [])); }
+    function hasTask(t) { return isOwner() || perm(t) != ''; }
+    // Owner-only roles a member holds. Only "moderator" is locked here; add others if you lock more roles.
+    function lockedRoles(d) { return d.get('roles', []).hasAny(['moderator']) ? ['moderator'] : []; }
+
+    // Members: everyone with a role can see the list; only people with "members" can change it.
+    // Only owners can make or change owners.
+    match /members/{email} {
+      allow read: if isMember() || isOwner() || (signedIn() && request.auth.token.email == email);
+      // Non-owners can't make owners, and can't give or take away owner-only roles (e.g. Moderator)
+      allow create, update: if canAll('members')
+        && (isOwner() || (request.resource.data.get('owner', false) == false && (resource == null || resource.data.get('owner', false) == false)
+            && lockedRoles(request.resource.data) == (resource == null ? [] : lockedRoles(resource.data))
+            && !request.resource.data.get('perms', {}).keys().hasAny(['members', 'accounts', 'moderate', 'underage', 'settings', 'approveSheets', 'rosters'])));
+      allow delete: if canAll('members') && (isOwner() || (resource.data.get('owner', false) == false && lockedRoles(resource.data).size() == 0));
+    }
+
+    // Legacy first-owner entry
+    match /admins/{email} {
+      allow read: if signedIn() && request.auth.token.email == email || isOwner();
+      allow write: if isOwner();
+    }
+
+    // Public settings: underage rules (settings/public) and roles (settings/roles)
+    match /settings/{id} {
+      allow read: if true;
+      allow write: if (id == 'roles' && isOwner()) || (id == 'phrases' && canAll('moderate')) || (id != 'roles' && id != 'phrases' && canAll('underage'));
+    }
+
+    // Old club code doc (no longer used)
+    match /private/{id} {
+      allow read, write: if isOwner();
+    }
+
+    // Rosters: names and "hide" flags. Approving a sheet also updates the roster.
+    match /rosters/{team} {
+      allow read: if hasTask('approveSheets') || hasTask('rosters') || hasTask('sendSheets');
+      allow write: if canAll('rosters') || canAll('approveSheets');
+    }
+
+    // Score-sheets: members with "send score-sheets" for that team. Always arrive as "pending".
+    match /submissions/{id} {
+      allow create: if canTeam('sendSheets', request.resource.data.team)
+        && request.resource.data.status == 'pending'
+        && request.resource.data.byEmail == request.auth.token.email
+        && request.resource.data.lines is list
+        && request.resource.data.lines.size() <= 30
+        && (!('photo' in request.resource.data) || (request.resource.data.photo.size() < 700000 && isImg(request.resource.data.photo)));
+      allow read: if canAll('approveSheets') || (signedIn() && resource.data.byEmail == request.auth.token.email);
+      allow update, delete: if canAll('approveSheets');
+    }
+
+    // Published box scores (already filtered for underage rules). Public read.
+    match /boxscores/{key} {
+      allow read: if true;
+      allow write: if canAll('approveSheets') || canAll('rosters') || canAll('underage');
+    }
+
+    // Fixture changes and added games. Public read. Team-limited roles can only touch their teams.
+    match /fixtures/{key} {
+      allow read: if true;
+      allow create, update: if canTeam('editFixtures', request.resource.data.team);
+      allow delete: if canTeam('editFixtures', resource.data.team);
+    }
+
+    // ---------- Accounts (Stage 2) ----------
+    function uid() { return request.auth.uid; }
+    function myEmail() { return request.auth.token.email.lower(); }
+    function changes(keys) { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys); }
+    // Waitlist mode: while settings/launch.waitlist is true, new accounts start on the waitlist and moderators let them in
+    // People on the waitlist only see public pages and their own account
+    function waitlistOn() { return exists(/databases/$(database)/documents/settings/launch) && get(/databases/$(database)/documents/settings/launch).data.get('waitlist', false) == true; }
+    // A real image (base64 JPEG/PNG/WebP) and nothing else: stops code hidden in a photo field
+    function isImg(s) { return s is string && s.matches('^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$'); }
+    // People who can see members' things: an active account, or club staff
+    function seesClub() { return active() || isMember(); }
+    // Roles only the club can give (through Admin › Members)
+    function staffRole(r) { return r in ['Coach', 'Team manager', 'Committee']; }
+    function userDoc(u) { return get(/databases/$(database)/documents/users/$(u)).data; }
+    function parentApproved(u) {
+      return exists(/databases/$(database)/documents/parentReqs/$(u))
+        && get(/databases/$(database)/documents/parentReqs/$(u)).data.status == 'approved';
+    }
+
+    // Profiles. Signed-in people can see them (never the public). Private details live in accountPrivate.
+    match /users/{u} {
+      allow read: if signedIn() && (uid() == u || seesClub());
+      // New accounts: no confirmed teams, no photo, and 13–15s start switched off until a parent approves
+      allow create: if signedIn() && uid() == u
+        && request.resource.data.age in ['13-15', '16-17', '18+']
+        && request.resource.data.status == (waitlistOn() ? 'waitlist' : (request.resource.data.age == '13-15' ? 'pending-parent' : 'active'))
+        && request.resource.data.teams.size() == 0
+        && request.resource.data.photo == ''
+        && (request.resource.data.kind == 'member' || request.resource.data.age == '18+')
+        && request.resource.data.uname.matches('^[a-z0-9_.]{3,20}$')
+        && request.resource.data.username is string && request.resource.data.username.size() <= 20
+        && request.resource.data.keys().hasOnly(['username', 'uname', 'role', 'since', 'fav', 'interests', 'kind', 'age', 'teams', 'teamsPending', 'photo', 'status', 'created'])
+        && (!staffRole(request.resource.data.get('role', '')) || isMember())
+        && !exists(/databases/$(database)/documents/bans/$(u));
+      // People edit their own profile, but not their age, confirmed teams, photo or status...
+      allow update: if signedIn() && uid() == u && (
+          changes(['username', 'uname', 'role', 'teamsPending', 'since', 'fav', 'interests', 'teams', 'lastSeen'])
+            && request.resource.data.teams.toSet().difference(resource.data.teams.toSet()).size() == 0   // can drop a team, never add one
+            && request.resource.data.username.size() <= 20
+            && (!staffRole(request.resource.data.get('role', '')) || request.resource.data.get('role', '') == resource.data.get('role', '') || isMember())
+          // ...except switching on once a parent has approved
+          || (changes(['status']) && resource.data.status == 'pending-parent' && request.resource.data.status == 'active' && parentApproved(u)))
+        || canAll('accounts')
+        || (canAll('moderate') && changes(['okCount', 'trusted', 'mutedUntil', 'mutedMs']));
+      // People can delete their own account unless it's paused or muted (so a ban can't be dodged by starting again)
+      allow delete: if (signedIn() && uid() == u && resource.data.status != 'frozen' && resource.data.get('mutedMs', 0) < request.time.toMillis()) || canAll('accounts');
+    }
+    // Banned accounts can't sign up again (moderators add bans/{uid} when they remove someone)
+    match /bans/{u} {
+      allow read: if signedIn() && uid() == u || canAll('accounts');
+      allow write: if canAll('accounts');
+    }
+
+    // One document per username, so names are unique
+    match /usernames/{name} {
+      allow read: if true;
+      allow create: if signedIn() && request.resource.data.uid == uid() && name.matches('^[a-z0-9_.]{3,20}$') && request.resource.data.keys().hasOnly(['uid']);
+      allow delete: if (signedIn() && resource.data.uid == uid()) || canAll('accounts');
+    }
+
+    // Email, full name, parent's email: only the person and moderators with "accounts"
+    match /accountPrivate/{u} {
+      allow read, write: if (signedIn() && uid() == u) || canAll('accounts');
+    }
+
+    // Parent approval for 13–15s. A parent can only approve if the club's registration list
+    // has their email against that child's name (reglist/{parentEmail|child-name}).
+    match /parentReqs/{u} {
+      allow read: if signedIn() && (uid() == u || resource.data.parentEmail == myEmail()) || canAll('accounts');
+      allow create: if signedIn() && uid() == u && request.resource.data.childUid == u
+        && request.resource.data.status == 'pending'
+        && request.resource.data.regKey == request.resource.data.parentEmail + '|' + request.resource.data.childKey;
+      allow update: if canAll('accounts')
+        || (signedIn() && resource.data.parentEmail == myEmail() && (
+             // approve: only with a registration-list match
+             (request.resource.data.status == 'approved' && changes(['status', 'decidedAt', 'decidedBy'])
+               && resource.data.regKey == myEmail() + '|' + resource.data.childKey
+               && exists(/databases/$(database)/documents/reglist/$(resource.data.regKey)))
+             // not on the list: hand it to a moderator
+             || (request.resource.data.status == 'check' && resource.data.status == 'pending' && changes(['status', 'checkNote', 'decidedBy']))
+             // say no, delete, or change the child's settings
+             || (request.resource.data.status == 'declined' && changes(['status', 'removed', 'decidedAt', 'decidedBy']))
+             || (resource.data.status == 'approved' && changes(['controls']))));
+      allow delete: if (signedIn() && uid() == u) || canAll('accounts');
+    }
+
+    // The club's registration list: moderators with "accounts" only
+    match /reglist/{key} {
+      allow read, write: if canAll('accounts');
+    }
+
+    // Profile photos waiting for a moderator (18+ only, small)
+    match /photoReqs/{u} {
+      allow read: if (signedIn() && uid() == u) || canAll('accounts');
+      allow create, update: if signedIn() && uid() == u && userDoc(u).age == '18+' && request.resource.data.data.size() < 200000 && isImg(request.resource.data.data);
+      allow delete: if (signedIn() && uid() == u) || canAll('accounts');
+    }
+
+    // What moderators did
+    match /modlog/{id} {
+      allow read: if hasTask('accounts') || hasTask('moderate');
+      allow create: if (hasTask('accounts') || hasTask('moderate') || hasTask('postArticles') || hasTask('events')) && request.resource.data.get('note', '').size() <= 500;
+    }
+
+    // ---------- Club: news, community, rooms, events, game days (Stage 2 and 3) ----------
+    function active() { return signedIn() && exists(/databases/$(database)/documents/users/$(uid())) && userDoc(uid()).status == 'active' && userDoc(uid()).get('mutedMs', 0) < request.time.toMillis(); }
+    function mine() { return request.resource.data.uid == uid(); }
+    function phraseOk(t) {
+      return exists(/databases/$(database)/documents/settings/phrases)
+        ? t in get(/databases/$(database)/documents/settings/phrases).data.list
+        : t in ['Congrats! 🎉','Well deserved 👏','Happy birthday! 🎂','So proud of you 💜','Great win! 🏀','Brilliant work 🔥','Welcome to Éanna! 👋','Best of luck! 🍀','Massive effort 💪','Up Éanna! 🧡'];
+    }
+
+    // News posts: checked by a moderator first; people with "Post articles" can post straight away
+    match /posts/{id} {
+      allow read: if (resource.data.status == 'live' && (resource.data.membersOnly == false || seesClub()))
+        || (signedIn() && resource.data.authorUid == uid()) || canAll('moderate');
+      allow create: if active() && request.resource.data.authorUid == uid()
+        && userDoc(uid()).kind == 'member'
+        && (request.resource.data.status == 'pending' || (request.resource.data.status == 'live' && hasTask('postArticles')))
+        && request.resource.data.text.size() <= 1000 && request.resource.data.cover.size() < 250000
+        && (request.resource.data.cover == '' || isImg(request.resource.data.cover))
+        && request.resource.data.author == userDoc(uid()).username && (request.resource.data.authorRole == userDoc(uid()).get('role', '') || (request.resource.data.authorRole == 'Supporter' && userDoc(uid()).get('kind', '') == 'supporter'))
+        && request.resource.data.photos is int && request.resource.data.photos <= 10;
+      allow update: if canAll('moderate');
+      allow delete: if canAll('moderate') || (signedIn() && resource.data.authorUid == uid());
+    }
+    match /postPhotos/{id} {
+      // Photos follow their post: only seen once the post is live (members-only stays members-only)
+      allow read: if canAll('moderate') || (exists(/databases/$(database)/documents/posts/$(resource.data.post)) && (
+          (get(/databases/$(database)/documents/posts/$(resource.data.post)).data.status == 'live'
+            && (get(/databases/$(database)/documents/posts/$(resource.data.post)).data.membersOnly == false || seesClub()))
+          || (signedIn() && get(/databases/$(database)/documents/posts/$(resource.data.post)).data.authorUid == uid())));
+      // Only while the post is still waiting for a moderator, and only as many as the post says
+      allow create: if active() && get(/databases/$(database)/documents/posts/$(request.resource.data.post)).data.authorUid == uid()
+        && (get(/databases/$(database)/documents/posts/$(request.resource.data.post)).data.status == 'pending' || hasTask('postArticles'))
+        && request.resource.data.i is int && request.resource.data.i < get(/databases/$(database)/documents/posts/$(request.resource.data.post)).data.photos
+        && id == request.resource.data.post + '_' + string(request.resource.data.i)
+        && request.resource.data.data.size() < 1000000 && isImg(request.resource.data.data);
+      allow delete: if canAll('moderate') || (signedIn() && get(/databases/$(database)/documents/posts/$(resource.data.post)).data.authorUid == uid());
+    }
+    // One reaction per person per post or answer; phrases only from the club's list
+    match /reacts/{id} {
+      allow read: if true;
+      allow create, update: if active() && mine() && id == request.resource.data.post + '_' + uid() && request.resource.data.keys().hasOnly(['post', 'uid', 'r']) && request.resource.data.r.size() <= 8;
+      allow delete: if (signedIn() && resource.data.uid == uid()) || canAll('moderate');
+    }
+    match /replies/{id} {
+      allow read: if true;
+      allow create: if active() && mine() && phraseOk(request.resource.data.text) && request.resource.data.username == userDoc(uid()).username && request.resource.data.keys().hasOnly(['post', 'uid', 'username', 'text', 'created']);
+      allow delete: if (signedIn() && resource.data.uid == uid()) || canAll('moderate');
+    }
+    match /reports/{id} {
+      allow create: if signedIn() && mine() && request.resource.data.status == 'open' && request.resource.data.reason.size() <= 300
+        && request.resource.data.keys().hasOnly(['kind', 'target', 'post', 'uid', 'username', 'reason', 'status', 'created']);
+      allow read, update, delete: if canAll('moderate');
+    }
+
+    // Community: posts by "Post articles"; answers on the board that matches the person's age
+    match /cposts/{id} {
+      allow read: if seesClub();
+      allow create, update, delete: if hasTask('postArticles') || canAll('moderate');
+    }
+    match /answers/{id} {
+      // Under-18 board answers: only under-18s and moderators see them
+      allow read: if canAll('moderate') || (signedIn() && resource.data.uid == uid())
+        || (seesClub() && resource.data.status == 'live' && (resource.data.board == 'adults' || userDoc(uid()).age != '18+'));
+      allow create: if active() && mine() && request.resource.data.text.size() <= 600
+        && request.resource.data.board == (userDoc(uid()).age == '18+' ? 'adults' : 'u18')
+        && (request.resource.data.status == 'pending'
+            || (request.resource.data.status == 'live' && request.resource.data.board == 'adults' && userDoc(uid()).get('trusted', false) == true))
+        && request.resource.data.username == userDoc(uid()).username && request.resource.data.badge.size() <= 60
+        && (request.resource.data.badge.matches('^(' + userDoc(uid()).get('role', '') + ')?( · .*)?$') || (request.resource.data.badge == 'Supporter' && userDoc(uid()).get('kind', '') == 'supporter'))
+        && request.resource.data.keys().hasOnly(['cpost', 'board', 'uid', 'username', 'badge', 'text', 'status', 'created'])
+        // a parent can switch answering off for their 13–15-year-old
+        && !(userDoc(uid()).age == '13-15' && exists(/databases/$(database)/documents/parentReqs/$(uid()))
+             && get(/databases/$(database)/documents/parentReqs/$(uid())).data.get('controls', {}).get('answer', true) == false);
+      allow update: if canAll('moderate');
+      allow delete: if canAll('moderate') || (signedIn() && resource.data.uid == uid());
+    }
+    match /votes/{id} {
+      allow read: if seesClub();
+      allow create, update: if active() && mine() && id == request.resource.data.cpost + '_' + uid() && request.resource.data.keys().hasOnly(['cpost', 'uid', 'opt']) && request.resource.data.opt is int;
+    }
+    // Ask the moderators
+    match /inbox/{id} {
+      allow create: if signedIn() && mine() && request.resource.data.status == 'sent' && exists(/databases/$(database)/documents/users/$(uid()))
+        && request.resource.data.text is string && request.resource.data.text.size() <= 2000 && request.resource.data.keys().hasOnly(['uid', 'username', 'type', 'text', 'device', 'status', 'created']);
+      allow read: if (signedIn() && resource.data.uid == uid()) || canAll('moderate');
+      allow update, delete: if canAll('moderate');
+    }
+    // In-hub notifications: sent by moderators, read and cleared by the person
+    match /notes/{id} {
+      allow read: if signedIn() && resource.data.to == uid();
+      allow create: if canAll('moderate') || canAll('accounts');
+      allow update: if signedIn() && resource.data.to == uid() && changes(['read']);
+      allow delete: if signedIn() && resource.data.to == uid();
+    }
+
+    // Phone notifications: one doc per phone, id = uid_hash. Only the person sees or changes theirs;
+    // the sender (GitHub Actions, admin access) reads them all.
+    match /pushSubs/{id} {
+      allow read, delete: if signedIn() && resource.data.uid == uid();
+      allow create, update: if signedIn() && id.matches(uid() + '_[0-9a-f]+') && request.resource.data.uid == uid()
+        && request.resource.data.email == request.auth.token.email.lower()
+        && request.resource.data.keys().hasOnly(['uid', 'email', 'sub', 'news', 'ua', 'at'])
+        && request.resource.data.sub is string && request.resource.data.sub.size() < 2000 && request.resource.data.news is bool
+        && request.resource.data.sub.matches('.*"endpoint":"https://(fcm\\.googleapis\\.com|updates\\.push\\.services\\.mozilla\\.com|[a-z0-9.-]*\\.push\\.apple\\.com|[a-z0-9.-]*\\.notify\\.windows\\.com)/.*');
+    }
+
+    // Watch: club videos (links to YouTube / Instagram / TikTok). Anyone can read; anyone may add one tap to the counter.
+    match /videos/{id} {
+      allow read: if true;
+      allow create: if (hasTask('postArticles') || canAll('moderate') || canTeam('editFixtures', request.resource.data.team))
+        && request.resource.data.url is string && request.resource.data.url.matches('https://[^ ]+') && request.resource.data.taps == 0;
+      allow update: if ((hasTask('postArticles') || canAll('moderate')) && request.resource.data.url.matches('https://[^ ]+'))
+        || (active() && changes(['taps']) && request.resource.data.taps == resource.data.get('taps', 0) + 1);
+      allow delete: if hasTask('postArticles') || canAll('moderate');
+    }
+    // Support the club: shop / tickets / membership links and partner offers
+    match /offers/{id} {
+      allow read: if true;
+      allow write: if (hasTask('events') || canAll('moderate')) && (request.resource == null || request.resource.data.get('url', '') == '' || request.resource.data.url.matches('(https|mailto):[^ ]+'));
+    }
+
+    // Team areas: training, who's going, team chat. "On the team" = the team is confirmed on the person's profile.
+    function onTeam(t) { return signedIn() && exists(/databases/$(database)/documents/users/$(uid())) && t in userDoc(uid()).get('teams', []); }
+    function teamStaff(t) { return canTeam('editFixtures', t) || canAll('moderate'); }
+    match /training/{id} {
+      allow read: if onTeam(resource.data.team) || teamStaff(resource.data.team);
+      allow create: if canTeam('editFixtures', request.resource.data.team);
+      allow update: if canTeam('editFixtures', resource.data.team) && request.resource.data.team == resource.data.team;
+      allow delete: if canTeam('editFixtures', resource.data.team);
+    }
+    match /avail/{id} {
+      allow read: if onTeam(resource.data.team) || teamStaff(resource.data.team);
+      allow create, update: if active() && mine() && id == request.resource.data.item + '_' + uid() && onTeam(request.resource.data.team)
+        && request.resource.data.ans in ['yes', 'no', 'maybe']
+        && request.resource.data.keys().hasOnly(['item', 'team', 'uid', 'name', 'for', 'ans', 'at']);
+      allow delete: if signedIn() && resource.data.uid == uid();
+    }
+    // Team chat: everyone on the team plus its coaches and moderators. Under-18s post 07:00–22:00 UTC (the app holds them to 8–10pm Irish time).
+    match /tchat/{id} {
+      allow read: if onTeam(resource.data.team) || teamStaff(resource.data.team);
+      allow create: if active() && mine() && (onTeam(request.resource.data.team) || canTeam('editFixtures', request.resource.data.team))
+        && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 500
+        && request.resource.data.hidden == false
+        && request.resource.data.name == userDoc(uid()).username && (request.resource.data.badge == userDoc(uid()).get('role', '') || (request.resource.data.badge == 'Supporter' && userDoc(uid()).get('kind', '') == 'supporter') || (request.resource.data.badge == 'Coach' && isMember()))
+        && request.resource.data.keys().hasOnly(['team', 'uid', 'name', 'badge', 'text', 'at', 'hidden'])
+        && (userDoc(uid()).age == '18+' || (request.time.hours() >= 7 && request.time.hours() < 22));
+      allow update: if teamStaff(resource.data.team) && changes(['hidden']);
+      allow delete: if (signedIn() && resource.data.uid == uid()) || canAll('moderate');
+    }
+
+    // Staff rooms: the owner makes them; only people in the room read and write messages
+    function inRoom(r) {
+      let room = get(/databases/$(database)/documents/rooms/$(r)).data;
+      return isOwner() || (signedIn() && myEmail() in room.emails) || (isMember() && m().get('roles', []).hasAny(room.roles));
+    }
+    match /rooms/{id} {
+      allow read: if isMember() || isOwner();
+      allow write: if isOwner();
+    }
+    match /msgs/{id} {
+      allow read: if inRoom(resource.data.room);
+      allow create: if mine() && request.resource.data.text.size() <= 1000 && inRoom(request.resource.data.room);
+      allow delete: if isOwner();
+    }
+
+    // Events (committee) with "I'm going" and volunteer slots
+    match /events/{id} {
+      allow read: if true;
+      allow write: if canAll('events');
+    }
+    match /rsvps/{id} {
+      allow read: if seesClub();
+      allow create: if active() && mine() && id == request.resource.data.event + '_' + uid() && request.resource.data.keys().hasOnly(['event', 'uid', 'name']) && request.resource.data.name.size() <= 40;
+      allow delete: if (signedIn() && resource.data.uid == uid()) || canAll('events');
+    }
+    match /signups/{id} {
+      allow read: if seesClub();
+      allow create: if active() && mine() && id == request.resource.data.event + '_' + string(request.resource.data.shift) + '_' + uid() && request.resource.data.keys().hasOnly(['event', 'shift', 'uid', 'name']) && request.resource.data.name.size() <= 40;
+      allow delete: if (signedIn() && resource.data.uid == uid()) || canAll('events');
+    }
+
+    // Game day info: coaches and managers of that team
+    match /gameday/{key} {
+      allow read: if true;
+      allow create, update: if canTeam('editFixtures', request.resource.data.team);
+      allow delete: if canTeam('editFixtures', resource.data.team);
+    }
+  }
+}
