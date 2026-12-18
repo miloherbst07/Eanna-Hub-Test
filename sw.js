@@ -1,7 +1,7 @@
 // Éanna Hub service worker: lets the hub install as an app and open offline.
 // Pages and data come from the network first; the last copy is used when there's no signal.
-const CACHE = 'eanna-hub-v7-test';
-const SHELL = ['./', 'index.html', 'css/hub.css', 'js/config.js', 'js/store.js', 'js/social.js', 'js/news.js', 'js/community.js', 'js/club.js', 'js/teams.js', 'js/watch.js', 'js/app.js', 'assets/crest.png', 'assets/crest-dark.png', 'assets/icon-192.png', 'manifest.webmanifest'];
+const CACHE = 'eanna-hub-v8-test';
+const SHELL = ['./', 'index.html', 'css/hub.css', 'js/config.js', 'js/store.js', 'js/social.js', 'js/news.js', 'js/community.js', 'js/club.js', 'js/teams.js', 'js/watch.js', 'js/skills.js', 'js/app.js', 'assets/crest.png', 'assets/crest-dark.png', 'assets/icon-192.png', 'manifest.webmanifest'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).catch(() => {})); self.skipWaiting() });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())) });
 self.addEventListener('fetch', e => {

@@ -23,7 +23,7 @@ async function videos(team){
 function vcard(v, big){
   const { esc } = H, [pl, col, ic] = PLAT[v.platform] || PLAT.other, id = ytId(v.url);
   const thumb = id ? `<img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy">` : `<div class="vph" style="background:${col}"><span>${ic}</span></div>`;
-  return `<a class="vcard ${big ? 'big' : ''}" href="${esc(safeHref(v.url))}" target="_blank" rel="noopener" data-vid="${esc(v.id)}">
+  return `<a class="vcard ${big ? 'big' : ''}" href="#video/${encodeURIComponent(v.id)}">
     <div class="vth">${thumb}<span class="vpl" style="background:${col}">${ic} ${pl}</span><span class="vplay">▶</span></div>
     <div class="vtx"><b>${esc(v.title)}</b><div class="sm mut">${v.team ? esc(v.team) + ' · ' : ''}${ago(v.created)} ago${canPost(v.team) ? ` · 👆 ${v.taps || 0} taps` : ''}</div>
     ${v.sponsor ? `<div class="vsp">Presented by <b>${esc(v.sponsor)}</b></div>` : ''}</div></a>`;

@@ -304,6 +304,30 @@ service cloud.firestore {
         || (active() && changes(['taps']) && request.resource.data.taps == resource.data.get('taps', 0) + 1);
       allow delete: if hasTask('postArticles') || canAll('moderate');
     }
+    // Skills: short drill videos by section (coaches, media team, moderators post; members watch)
+    function skillStaff() { return hasTask('postArticles') || canAll('moderate') || hasTask('editFixtures'); }
+    match /skills/{id} {
+      allow read: if seesClub();
+      allow create, update: if skillStaff()
+        && request.resource.data.title is string && request.resource.data.title.size() <= 90
+        && request.resource.data.aud in ['u', 'all', 'teams']
+        && (request.resource.data.url == '' || request.resource.data.url.matches('https://[^ ]+'));
+      allow delete: if skillStaff();
+    }
+    match /skillsecs/{id} {
+      allow read: if seesClub();
+      allow write: if skillStaff();
+    }
+    match /skilldone/{id} {
+      allow read: if seesClub();
+      allow create: if active() && mine() && id == request.resource.data.item + '_' + uid()
+        && request.resource.data.keys().hasOnly(['item', 'uid', 'name', 'teams', 'at']) && request.resource.data.name.size() <= 40;
+      allow delete: if signedIn() && resource.data.uid == uid();
+    }
+    // The upload worker reads this to check someone may upload skills videos
+    match /uploadcheck/{id} {
+      allow read: if skillStaff();
+    }
     // Support the club: shop / tickets / membership links and partner offers
     match /offers/{id} {
       allow read: if true;

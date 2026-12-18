@@ -151,6 +151,8 @@ async function firebaseStore(conf){
   const safeKey = k => encodeURIComponent(k).replace(/\./g,'%2E');
   return {
     mode: 'live', uid,
+    async token(){ return auth.currentUser ? auth.currentUser.getIdToken() : '' },
+    project: conf.projectId,
     // generic documents (community, accounts, news...)
     async list(n, where){ let q = F.collection(db, n); if(where && where.length) q = F.query(q, ...where.map(([f, op, v]) => F.where(f, op, v)));
       return (await F.getDocs(q)).docs.map(x => ({ id: x.id, ...x.data() })) },
