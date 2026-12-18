@@ -39,7 +39,7 @@ function player(v){
   const f = v.file && v.file.url ? v.file : (isFileUrl(v.url) ? { url: v.url } : null);
   if(f) return `<div class="plr vid"><video controls playsinline preload="metadata" ${f.thumb ? `poster="${esc(safeSrc(f.thumb))}"` : ''} src="${esc(safeSrc(f.url))}"></video></div>`;
   const src = embedSrc(v.url);
-  if(src) return `<div class="plr ${tall(v.url) ? 'tall' : ''}"><iframe src="${esc(src)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin" title="${esc(v.title || 'Video')}"></iframe></div>`;
+  if(src) return `<div class="plr ${tall(v.url) ? 'tall' : ''}"><iframe src="${esc(src)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" title="${esc(v.title || 'Video')}"></iframe></div>`;
   return `<a class="cd row" href="${esc(safeHref(v.url))}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><span class="ball">▶</span><div class="f"><b>Open the video</b><div class="sm mut">This link can't play inside the app</div></div><span>↗</span></a>`;
 }
 
